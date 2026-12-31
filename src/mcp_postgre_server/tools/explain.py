@@ -1,9 +1,12 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from mcp_postgre_server.db import Database
 from mcp_postgre_server.security.policies import ServerPolicy
+
+if TYPE_CHECKING:
+    from mcp.server.fastmcp import FastMCP
 
 
 async def explain_query_impl(
@@ -30,7 +33,7 @@ async def explain_query_impl(
     }
 
 
-def register_explain_tools(mcp: Any, db: Database, policy: ServerPolicy) -> None:
+def register_explain_tools(mcp: FastMCP, db: Database, policy: ServerPolicy) -> None:
     @mcp.tool(name="postgres_explain_query")
     async def postgres_explain_query(
         sql: str,
