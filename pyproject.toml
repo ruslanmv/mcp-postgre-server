@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
 authors = [{ name = "GitPilot MCP Contributors" }]
 dependencies = [
-  "mcp>=1.23.0",
+  "mcp>=1.23.0,<2",
   "asyncpg>=0.30.0",
   "pydantic>=2.8.0",
   "pydantic-settings>=2.4.0",

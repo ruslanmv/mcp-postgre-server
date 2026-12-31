@@ -43,4 +43,4 @@ jobs:
           python -m pip install -e '.[dev]' fastapi
           export FIXTURE_PG_BIN="$(find /usr/lib/postgresql -name initdb -type f | sort -V | tail -1 | xargs -r dirname)"
           test -x "$FIXTURE_PG_BIN/initdb"
-          python -m pytest -v tests/test_readonly_fixture.py
+          python -m pytest -v tests/
