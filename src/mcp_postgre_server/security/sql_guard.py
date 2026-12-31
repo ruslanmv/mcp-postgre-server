@@ -124,6 +124,8 @@ def validate_sql(
         return SQLGuardResult(False, "Exactly one SQL statement is required")
 
     parsed = parsed_statements[0]
+    if not isinstance(parsed, exp.Expression):
+        return SQLGuardResult(False, "Expected a parsed SQL expression")
     keyword = _first_keyword(cleaned)
 
     explain_requested = keyword == "EXPLAIN"

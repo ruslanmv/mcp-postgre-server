@@ -40,3 +40,10 @@ def test_blocks_disallowed_schema() -> None:
 def test_blocks_sleep() -> None:
     result = validate_sql("select pg_sleep(10)", **DEFAULT)
     assert result.allowed is False
+
+
+def test_rejects_missing_parse_tree(monkeypatch) -> None:
+    monkeypatch.setattr("sqlglot.parse", lambda *args, **kwargs: [None])
+    result = validate_sql("SELECT 1", **DEFAULT)
+    assert not result.allowed
+    assert result.normalized_sql is None
