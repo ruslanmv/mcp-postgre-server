@@ -2,12 +2,16 @@ from __future__ import annotations
 
 import contextlib
 import logging
-from typing import Any
+from collections.abc import AsyncIterator
+from typing import TYPE_CHECKING, Any
 
-try:
+if TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
-except Exception:  # pragma: no cover
-    from fastmcp import FastMCP  # type: ignore[no-redef]
+else:
+    try:
+        from mcp.server.fastmcp import FastMCP
+    except ImportError:  # pragma: no cover - optional standalone installation
+        from fastmcp import FastMCP
 
 import uvicorn
 from starlette.applications import Starlette
@@ -37,11 +41,17 @@ class AppState:
         self.policy = ServerPolicy(settings)
 
 
-def build_server(settings: Settings | None = None) -> FastMCP:
+class PostgresMCP(FastMCP):
+    """FastMCP instance with a shared pool and policy for the Starlette lifespan."""
+
+    _mcp_postgre_state: AppState
+
+
+def build_server(settings: Settings | None = None) -> PostgresMCP:
     settings = settings or get_settings()
     state = AppState(settings)
 
-    mcp = FastMCP(
+    mcp = PostgresMCP(
         name=settings.server_name,
         instructions=(
             "Production PostgreSQL MCP server. Use schema discovery, safe read-only SELECT, "
@@ -109,7 +119,7 @@ def build_app(settings: Settings | None = None) -> Starlette:
         return JSONResponse({"status": status, "database": db_ok}, status_code=code)
 
     @contextlib.asynccontextmanager
-    async def lifespan(_: Starlette):
+    async def lifespan(_: Starlette) -> AsyncIterator[None]:
         logging.basicConfig(level=settings.log_level.upper())
         await state.db.connect()
         async with mcp.session_manager.run():

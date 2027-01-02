@@ -10,11 +10,14 @@ performs no writes.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from mcp_postgre_server.db import Database
 from mcp_postgre_server.security.policies import ServerPolicy
 from mcp_postgre_server.tools.schema import describe_table_impl
+
+if TYPE_CHECKING:
+    from mcp.server.fastmcp import FastMCP
 
 PY_TYPE_MAP: dict[str, str] = {
     "uuid": "UUID",
@@ -277,7 +280,7 @@ async def generate_repository_context_impl(
     }
 
 
-def register_repository_tools(mcp: Any, db: Database, policy: ServerPolicy) -> None:
+def register_repository_tools(mcp: FastMCP, db: Database, policy: ServerPolicy) -> None:
     @mcp.tool(name="postgres.generate_repository_context")
     async def generate_repository_context(
         schema: str,

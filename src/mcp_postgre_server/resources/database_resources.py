@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import TYPE_CHECKING
 
 from mcp_postgre_server.db import Database
 from mcp_postgre_server.security.policies import ServerPolicy
 from mcp_postgre_server.tools.schema import describe_table_impl, list_schemas_impl, list_tables_impl
 
+if TYPE_CHECKING:
+    from mcp.server.fastmcp import FastMCP
 
-def register_database_resources(mcp: Any, db: Database, policy: ServerPolicy) -> None:
+
+def register_database_resources(mcp: FastMCP, db: Database, policy: ServerPolicy) -> None:
     @mcp.resource("postgres://schemas")
     async def postgres_schemas_resource() -> str:
         """Allowed PostgreSQL schemas as JSON."""

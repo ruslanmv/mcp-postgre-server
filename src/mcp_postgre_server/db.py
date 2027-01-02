@@ -40,7 +40,7 @@ class Database:
                 self._pool = None
 
     @asynccontextmanager
-    async def acquire(self) -> AsyncIterator[asyncpg.Connection]:
+    async def acquire(self) -> AsyncIterator[asyncpg.pool.PoolConnectionProxy]:
         if self._pool is None:
             await self.connect()
         assert self._pool is not None
