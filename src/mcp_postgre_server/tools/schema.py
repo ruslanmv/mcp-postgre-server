@@ -1,9 +1,12 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from mcp_postgre_server.db import Database
 from mcp_postgre_server.security.policies import ServerPolicy
+
+if TYPE_CHECKING:
+    from mcp.server.fastmcp import FastMCP
 
 
 async def list_schemas_impl(db: Database) -> list[dict[str, Any]]:
@@ -122,7 +125,7 @@ async def describe_table_impl(db: Database, policy: ServerPolicy, schema: str, t
     }
 
 
-def register_schema_tools(mcp: Any, db: Database, policy: ServerPolicy) -> None:
+def register_schema_tools(mcp: FastMCP, db: Database, policy: ServerPolicy) -> None:
     @mcp.tool(name="postgres_health")
     async def postgres_health() -> dict[str, Any]:
         """Check PostgreSQL connectivity and active server policy."""

@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import hashlib
 import random
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from mcp_postgre_server.db import Database
 from mcp_postgre_server.security.policies import ServerPolicy
 from mcp_postgre_server.tools.schema import describe_table_impl
+
+if TYPE_CHECKING:
+    from mcp.server.fastmcp import FastMCP
 
 
 def _literal(value: Any) -> str:
@@ -83,7 +86,7 @@ async def generate_test_fixtures_impl(
     }
 
 
-def register_test_data_tools(mcp: Any, db: Database, policy: ServerPolicy) -> None:
+def register_test_data_tools(mcp: FastMCP, db: Database, policy: ServerPolicy) -> None:
     @mcp.tool(name="postgres_generate_test_fixtures")
     async def postgres_generate_test_fixtures(
         schema: str,

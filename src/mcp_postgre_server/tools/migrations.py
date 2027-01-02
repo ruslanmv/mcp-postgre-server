@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from mcp_postgre_server.security.policies import ServerPolicy
+
+if TYPE_CHECKING:
+    from mcp.server.fastmcp import FastMCP
 
 MIGRATION_SPLIT_RE = re.compile(r";\s*(?:\n|$)")
 
@@ -41,7 +44,7 @@ async def validate_migration_impl(policy: ServerPolicy, sql: str) -> dict[str, A
     }
 
 
-def register_migration_tools(mcp: Any, policy: ServerPolicy) -> None:
+def register_migration_tools(mcp: FastMCP, policy: ServerPolicy) -> None:
     @mcp.tool(name="postgres_validate_migration")
     async def postgres_validate_migration(sql: str) -> dict[str, Any]:
         """Validate PostgreSQL migration SQL statically without executing it."""
